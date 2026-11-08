@@ -1,0 +1,6 @@
+{
+  "name": "Social Welfare Foundation - Bilingual NGO & Blood Donor Platform",
+  "description": "A modern, professional bilingual (English and Bangla) web platform for social welfare organizations to manage community projects, blood donors, members, and public donations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
