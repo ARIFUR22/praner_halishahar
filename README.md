@@ -102,10 +102,5 @@ A complete SQL migration script with Row Level Security (RLS) is located at:
 
 ## 🔐 Admin Authentication Configuration
 
-Admin login credentials are checked strictly on the server via `/api/admin/login` using environment variables in `.env` (never committed to Git):
-
-```env
-USER.EMAIL="your-admin-email@example.com"
-USER.PASSWORD="your-secure-password"
-```
+Admin login credentials are checked directly on the server in `server.ts` via the `USER_EMAIL` and `USER_PASSWORD` constants.
 
