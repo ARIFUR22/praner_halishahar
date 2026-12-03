@@ -46,7 +46,9 @@ export const AdminDashboard: React.FC = () => {
     settings, 
     updateSettings, 
     donations, 
+    addAdminDonation,
     verifyDonation,
+    deleteDonation,
     donationAccounts,
     updateDonationAccounts
   } = useApp();
@@ -115,6 +117,20 @@ export const AdminDashboard: React.FC = () => {
   // Accounts Form state
   const [accountsForm, setAccountsForm] = useState(donationAccounts);
 
+  // Modal / Form state for Donation Slips
+  const [isAddingDonation, setIsAddingDonation] = useState(false);
+  const [donationForm, setDonationForm] = useState({
+    donorName: '',
+    donorPhone: '',
+    amount: '',
+    method: 'bKash',
+    transactionId: '',
+    projectId: '',
+    status: 'verified' as 'pending' | 'verified' | 'rejected',
+    isAnonymous: false,
+    date: new Date().toISOString().split('T')[0],
+  });
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
@@ -167,7 +183,7 @@ export const AdminDashboard: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@pranerhalishahar.org"
+                placeholder="arif@gamil.com"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#087F5B] bg-white"
               />
             </div>
@@ -936,10 +952,163 @@ export const AdminDashboard: React.FC = () => {
         {/* TAB 5: DONATIONS MANAGEMENT */}
         {activeTab === 'donations' && (
           <div className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-xs space-y-6">
-            <div>
-              <h3 className="text-lg font-bold text-gray-900">{t.manageDonationsTab}</h3>
-              <p className="text-xs text-gray-500">Verify transaction IDs reported by donors and reconcile payments.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">{t.manageDonationsTab}</h3>
+                <p className="text-xs text-gray-500">Add, verify, or remove donation slips and reconcile payments.</p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={() => setIsAddingDonation(!isAddingDonation)}
+              >
+                {isAddingDonation ? t.cancel : (language === 'bn' ? 'নতুন অনুদান স্লিপ যোগ করুন' : 'Add Donation Slip')}
+              </Button>
             </div>
+
+            {/* Add Donation Slip Form */}
+            {isAddingDonation && (
+              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 space-y-4">
+                <h4 className="font-bold text-sm text-gray-900">
+                  {language === 'bn' ? 'নতুন অনুদান স্লিপ যোগ করুন' : 'Add New Donation Slip'}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Donor Name *</label>
+                    <input
+                      type="text"
+                      value={donationForm.donorName}
+                      onChange={(e) => setDonationForm({ ...donationForm, donorName: e.target.value })}
+                      placeholder="e.g. Karim Uddin"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Phone *</label>
+                    <input
+                      type="text"
+                      value={donationForm.donorPhone}
+                      onChange={(e) => setDonationForm({ ...donationForm, donorPhone: e.target.value })}
+                      placeholder="017XXXXXXXX"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Amount (BDT) *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={donationForm.amount}
+                      onChange={(e) => setDonationForm({ ...donationForm, amount: e.target.value })}
+                      placeholder="1000"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Method</label>
+                    <select
+                      value={donationForm.method}
+                      onChange={(e) => setDonationForm({ ...donationForm, method: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    >
+                      <option value="bKash">bKash</option>
+                      <option value="Nagad">Nagad</option>
+                      <option value="Rocket">Rocket</option>
+                      <option value="Bank">Bank</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">TrxID / Reference *</label>
+                    <input
+                      type="text"
+                      value={donationForm.transactionId}
+                      onChange={(e) => setDonationForm({ ...donationForm, transactionId: e.target.value })}
+                      placeholder="e.g. BK9A77X2M1"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white font-mono uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Target Project</label>
+                    <select
+                      value={donationForm.projectId}
+                      onChange={(e) => setDonationForm({ ...donationForm, projectId: e.target.value })}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    >
+                      <option value="">General Fund</option>
+                      {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Status</label>
+                    <select
+                      value={donationForm.status}
+                      onChange={(e) => setDonationForm({ ...donationForm, status: e.target.value as 'pending' | 'verified' | 'rejected' })}
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-gray-300 bg-white"
+                    >
+                      <option value="verified">Verified</option>
+                      <option value="pending">Pending</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      const numericAmount = parseFloat(donationForm.amount);
+                      if (!donationForm.donorName.trim() || !donationForm.transactionId.trim() || isNaN(numericAmount) || numericAmount <= 0) {
+                        return;
+                      }
+                      const targetProj = projects.find((p) => p.id === donationForm.projectId);
+                      addAdminDonation({
+                        donorName: donationForm.donorName.trim(),
+                        donorPhone: donationForm.donorPhone.trim() || 'N/A',
+                        amount: numericAmount,
+                        method: donationForm.method,
+                        transactionId: donationForm.transactionId.trim().toUpperCase(),
+                        projectId: donationForm.projectId || undefined,
+                        projectTitle: targetProj ? targetProj.title : 'General Fund',
+                        isAnonymous: donationForm.isAnonymous,
+                        status: donationForm.status,
+                        date: donationForm.date || new Date().toISOString().split('T')[0],
+                      });
+                      setDonationForm({
+                        donorName: '',
+                        donorPhone: '',
+                        amount: '',
+                        method: 'bKash',
+                        transactionId: '',
+                        projectId: '',
+                        status: 'verified',
+                        isAnonymous: false,
+                        date: new Date().toISOString().split('T')[0],
+                      });
+                      setIsAddingDonation(false);
+                    }}
+                  >
+                    {t.saveChanges}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsAddingDonation(false)}
+                  >
+                    {t.cancel}
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -952,7 +1121,7 @@ export const AdminDashboard: React.FC = () => {
                     <th className="p-3">TrxID</th>
                     <th className="p-3">Target Project</th>
                     <th className="p-3">Status</th>
-                    <th className="p-3 text-right">Action</th>
+                    <th className="p-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -966,25 +1135,53 @@ export const AdminDashboard: React.FC = () => {
                       <td className="p-3 text-gray-600 max-w-xs truncate">{d.projectTitle || 'General'}</td>
                       <td className="p-3">
                         <span className={`px-2 py-0.5 rounded-md font-bold uppercase text-[10px] ${
-                          d.status === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          d.status === 'verified'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : d.status === 'rejected'
+                            ? 'bg-red-100 text-red-800'
+                            : 'bg-amber-100 text-amber-800'
                         }`}>
                           {d.status}
                         </span>
                       </td>
-                      <td className="p-3 text-right space-x-1">
-                        {d.status === 'pending' ? (
+                      <td className="p-3 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {d.status === 'pending' && (
+                            <>
+                              <button
+                                onClick={() => verifyDonation(d.id, 'verified')}
+                                className="px-2 py-1 bg-emerald-600 text-white rounded-md font-bold hover:bg-emerald-700 cursor-pointer"
+                                title="Approve"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => verifyDonation(d.id, 'rejected')}
+                                className="px-2 py-1 bg-amber-600 text-white rounded-md font-bold hover:bg-amber-700 cursor-pointer"
+                                title="Reject"
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
                           <button
-                            onClick={() => verifyDonation(d.id, 'verified')}
-                            className="px-2.5 py-1 bg-emerald-600 text-white rounded-md font-bold hover:bg-emerald-700"
+                            onClick={() => deleteDonation(d.id)}
+                            className="text-red-600 hover:text-red-800 p-1 cursor-pointer"
+                            title="Delete Donation Slip"
                           >
-                            Approve
+                            <Trash2 className="w-4 h-4" />
                           </button>
-                        ) : (
-                          <span className="text-emerald-700 font-semibold text-[10px]">Verified ✓</span>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   ))}
+                  {donations.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="p-6 text-center text-gray-500">
+                        {language === 'bn' ? 'কোনো অনুদান স্লিপ পাওয়া যায়নি।' : 'No donation slips found.'}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

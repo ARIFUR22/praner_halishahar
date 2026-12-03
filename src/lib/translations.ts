@@ -97,10 +97,10 @@ export const translations = {
     noDonorsFound: "No donors matching your search criteria. You can register as the first donor!",
     contactDonor: "Contact Donor",
     requestBloodEmergency: "Request Emergency Blood",
-    privacyNoticeTitle: "Privacy & Safe Contact Notice",
-    privacyNoticeDesc: "To prevent spam and protect voluntary donors from commercial harassment, click below to reveal the emergency contact number for a genuine patient.",
-    revealContact: "Reveal Phone Number",
-    recipientDisclaimer: "I confirm that I am requesting blood for a genuine medical patient.",
+    privacyNoticeTitle: "Privacy & Admin-Coordinated Contact",
+    privacyNoticeDesc: "To strictly protect voluntary donors' privacy, donor phone numbers are hidden from public view. Please contact our Foundation Admin below to coordinate this blood donation.",
+    revealContact: "Show Admin Emergency Number",
+    recipientDisclaimer: "I confirm that I am requesting blood for a genuine medical patient and will coordinate via the foundation admin.",
 
     // Donor Registration Modal
     registerTitle: "Register as a Voluntary Blood Donor",
@@ -159,7 +159,7 @@ export const translations = {
     cancel: "Cancel",
     actions: "Actions",
     status: "Status",
-    demoCredentialsHint: "Credentials are verified securely on the server using your .env configuration.",
+    demoCredentialsHint: "Restricted to authorized foundation administrators only.",
 
     // Footer
     quickLinks: "Quick Navigation",
@@ -264,10 +264,10 @@ export const translations = {
     noDonorsFound: "কোনো রক্তদাতা খুঁজে পাওয়া যায়নি। আপনিই হতে পারেন এই এলাকার প্রথম গর্বিত রক্তদাতা!",
     contactDonor: "যোগাযোগ করুন",
     requestBloodEmergency: "জরুরি রক্তের জন্য অনুরোধ",
-    privacyNoticeTitle: "নিরাপত্তা ও গোপনীয়তা বিজ্ঞপ্তি",
-    privacyNoticeDesc: "রক্তদাতাদের অপ্রয়োজনীয় ফোনকল থেকে রক্ষা করতে শুধুমাত্র রোগীর জরুরি প্রয়োজনে নম্বর দেখতে নিচের বাটনে ক্লিক করুন।",
-    revealContact: "ফোন নম্বর দেখুন",
-    recipientDisclaimer: "আমি নিশ্চিত করছি যে এটি একজন রোগীর জরুরি রক্তের প্রয়োজনেই ব্যবহৃত হবে।",
+    privacyNoticeTitle: "গোপনীয়তা ও অ্যাডমিন সমন্বয় বিজ্ঞপ্তি",
+    privacyNoticeDesc: "রক্তদাতাদের ব্যক্তিগত নম্বর সম্পূর্ণ গোপন রাখা হয়। এই রক্তদাতার সাথে যোগাযোগ ও রক্ত সংগ্রহের জন্য অনুগ্রহ করে ফাউন্ডেশন অ্যাডমিনের জরুরি নম্বরে যোগাযোগ করুন।",
+    revealContact: "অ্যাডমিনের জরুরি নম্বর দেখুন",
+    recipientDisclaimer: "আমি নিশ্চিত করছি যে এটি একজন রোগীর জরুরি রক্তের প্রয়োজনে এবং আমি অ্যাডমিনের মাধ্যমে যোগাযোগ করব।",
 
     // Donor Registration Modal
     registerTitle: "স্বেচ্ছাসেবী রক্তদাতা হিসেবে নিবন্ধন",
@@ -326,7 +326,7 @@ export const translations = {
     cancel: "বাতিল",
     actions: "অ্যাকশন",
     status: "অবস্থা",
-    demoCredentialsHint: "অ্যাডমিন তথ্য সার্ভারের .env ফাইলের মাধ্যমে নিরাপদে যাচাই করা হয়।",
+    demoCredentialsHint: "শুধুমাত্র অনুমোদিত অ্যাডমিনদের জন্য সংরক্ষিত।",
 
     // Footer
     quickLinks: "প্রয়োজনীয় লিংক",

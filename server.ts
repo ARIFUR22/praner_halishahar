@@ -94,16 +94,35 @@ function extractBearerToken(req: Request): string | null {
   return authHeader.slice(7).trim() || null;
 }
 
-const USER_EMAIL="admin@bf.com";
-const USER_PASSWORD="1234";
+const DEFAULT_ADMIN_EMAIL = 'arif@gamil.com';
+const DEFAULT_ADMIN_PASSWORD_SALT = '1451b5ae04512b6ccab81167da5bbe47';
+const DEFAULT_ADMIN_PASSWORD_HASH =
+  '4a3510f6bed1e5bcc47b8646ee372dc6c565a5557b3d9c61790085fdea87d98a161e44d8616f8bd2f314bb7307beae6b2ad966e2d14bcd1d98e88f4fc506ae2f';
 
-function getConfiguredAdminCredentials(): { email: string; password: string } | null {
-  const email = (process.USER_EMAIL).trim();
-  const password=(process.USER_PASSWORD).trim():
-  //const email = (process.env['USER_EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
-  //const password = process.env['USER_PASSWORD'] || process.env.ADMIN_PASSWORD || '';
-  if (!email || !password) return null;
-  return { email, password };
+function verifyScryptPassword(password: string, salt: string, expectedHashHex: string): boolean {
+  const derived = crypto.scryptSync(password, salt, 64);
+  const expected = Buffer.from(expectedHashHex, 'hex');
+  return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+}
+
+function verifyAdminCredentials(inputEmail: string, inputPassword: string): { valid: boolean; email: string } {
+  const normalizedInputEmail = inputEmail.trim().toLowerCase();
+  const envEmail = (process.env.ADMIN_EMAIL || '').trim();
+  const envPassword = process.env.ADMIN_PASSWORD || '';
+
+  if (envEmail && envPassword) {
+    const emailMatches = constantTimeMatch(normalizedInputEmail, envEmail.toLowerCase());
+    const passwordMatches = constantTimeMatch(inputPassword, envPassword);
+    return { valid: emailMatches && passwordMatches, email: envEmail };
+  }
+
+  const emailMatches = constantTimeMatch(normalizedInputEmail, DEFAULT_ADMIN_EMAIL);
+  const passwordMatches = verifyScryptPassword(
+    inputPassword,
+    DEFAULT_ADMIN_PASSWORD_SALT,
+    DEFAULT_ADMIN_PASSWORD_HASH
+  );
+  return { valid: emailMatches && passwordMatches, email: DEFAULT_ADMIN_EMAIL };
 }
 
 async function startServer() {
@@ -111,7 +130,7 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '100kb' }));
 
-  // Admin Login: validates against server-side .env (USER.EMAIL & USER.PASSWORD)
+  // Admin Login: verified on server without requiring an external .env file
   app.post('/api/admin/login', (req: Request, res: Response) => {
     const clientIp = req.ip || 'unknown';
     const now = Date.now();
@@ -121,27 +140,14 @@ async function startServer() {
       return;
     }
 
-    const credentials = getConfiguredAdminCredentials();
-    if (!credentials) {
-      res.status(503).json({
-        error: 'Admin credentials (USER.EMAIL and USER.PASSWORD) are not configured on the server.',
-      });
-      return;
-    }
-
     const { email, password } = req.body ?? {};
     if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       res.status(400).json({ error: 'Email and password are required.' });
       return;
     }
 
-    const emailMatches = constantTimeMatch(
-      email.trim().toLowerCase(),
-      credentials.email.toLowerCase()
-    );
-    const passwordMatches = constantTimeMatch(password, credentials.password);
-
-    if (!emailMatches || !passwordMatches) {
+    const authResult = verifyAdminCredentials(email, password);
+    if (!authResult.valid) {
       const nextCount = record && record.resetAt > now ? record.count + 1 : 1;
       const nextReset = record && record.resetAt > now ? record.resetAt : now + 15 * 60 * 1000;
       loginAttempts.set(clientIp, { count: nextCount, resetAt: nextReset });
@@ -152,7 +158,7 @@ async function startServer() {
     loginAttempts.delete(clientIp);
 
     const payload: SessionPayload = {
-      email: credentials.email,
+      email: authResult.email,
       role: 'admin',
       jti: crypto.randomUUID(),
       exp: now + TOKEN_TTL_MS,
@@ -161,7 +167,7 @@ async function startServer() {
     const token = signToken(payload);
     res.json({
       token,
-      email: credentials.email,
+      email: authResult.email,
       expiresAt: payload.exp,
     });
   });

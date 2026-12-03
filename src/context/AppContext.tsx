@@ -51,7 +51,9 @@ interface AppContextType {
   updateSettings: (settings: SiteSettings) => void;
   updateDonationAccounts: (accounts: DonationAccount[]) => void;
   submitDonation: (donation: Omit<DonationSubmission, 'id' | 'date' | 'status'>) => void;
+  addAdminDonation: (donation: Omit<DonationSubmission, 'id'>) => void;
   verifyDonation: (id: string, status: 'verified' | 'rejected') => void;
+  deleteDonation: (id: string) => void;
 
   // Admin Auth (server-verified in-memory Bearer token)
   isAdminLoggedIn: boolean;
@@ -191,8 +193,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setDonations(StorageService.getDonations());
   };
 
+  const addAdminDonation = (donationData: Omit<DonationSubmission, 'id'>) => {
+    const newSlip: DonationSubmission = {
+      ...donationData,
+      id: 'sub-' + Date.now(),
+    };
+    const updated = [newSlip, ...donations];
+    setDonations(updated);
+    StorageService.saveDonations(updated);
+  };
+
   const verifyDonation = (id: string, status: 'verified' | 'rejected') => {
     const updated = donations.map(d => d.id === id ? { ...d, status } : d);
+    setDonations(updated);
+    StorageService.saveDonations(updated);
+  };
+
+  const deleteDonation = (id: string) => {
+    const updated = donations.filter(d => d.id !== id);
     setDonations(updated);
     StorageService.saveDonations(updated);
   };
@@ -280,7 +298,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateSettings,
         updateDonationAccounts,
         submitDonation,
+        addAdminDonation,
         verifyDonation,
+        deleteDonation,
         isAdminLoggedIn,
         adminEmail,
         adminLogin,

@@ -32,6 +32,7 @@ export const BloodDonorsView: React.FC = () => {
     donors, 
     language, 
     t, 
+    settings,
     setIsDonorRegisterModalOpen 
   } = useApp();
 
@@ -44,6 +45,7 @@ export const BloodDonorsView: React.FC = () => {
   // Privacy Protection Contact Modal State
   const [contactModalDonor, setContactModalDonor] = useState<BloodDonor | null>(null);
   const [disclaimerConfirmed, setDisclaimerConfirmed] = useState(false);
+  const [copiedHotline, setCopiedHotline] = useState(false);
 
   // Filter Logic
   const filteredDonors = donors.filter((donor) => {
@@ -347,38 +349,48 @@ export const BloodDonorsView: React.FC = () => {
 
                 <p className="text-[11px] text-gray-500 italic">
                   {language === 'bn'
-                    ? 'সম্মতি প্রদান করলে রক্তদাতার ফোন নম্বর প্রদর্শিত হবে এবং সরাসরি কল করার সুযোগ পাবেন।'
-                    : 'Once confirmed, the contact phone number will be revealed for genuine direct calling.'}
+                    ? 'সম্মতি প্রদান করলে ফাউন্ডেশন অ্যাডমিনের জরুরি যোগাযোগ নম্বর প্রদর্শিত হবে। রক্তদাতার ব্যক্তিগত নম্বর গোপন রাখা হয়েছে।'
+                    : 'Once confirmed, our Admin Emergency Contact Number will be displayed. Donor personal phone numbers remain strictly private.'}
                 </p>
               </div>
             ) : (
-              /* Revealed Contact Information */
+              /* Admin-Only Emergency Contact Information */
               <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-3 animate-fadeIn">
                 <div className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                  {language === 'bn' ? 'রক্তদাতার জরুরি মোবাইল নম্বর' : 'Emergency Contact Number'}
+                  {language === 'bn' ? 'জরুরি যোগাযোগ নম্বর (শুধুমাত্র অ্যাডমিন)' : 'Emergency Contact Number (Admin Only)'}
                 </div>
                 
                 <div className="text-2xl font-mono font-black text-gray-900 tracking-wider">
-                  {contactModalDonor.phone}
+                  {settings.emergencyHotline}
                 </div>
+
+                <p className="text-[11px] text-emerald-800">
+                  {language === 'bn'
+                    ? `রক্তদাতা "${contactModalDonor.fullName}" (${contactModalDonor.bloodGroup}) এর সাথে যোগাযোগ করতে অ্যাডমিনকে কল করুন।`
+                    : `Call the foundation admin to coordinate with donor "${contactModalDonor.fullName}" (${contactModalDonor.bloodGroup}).`}
+                </p>
 
                 <div className="flex items-center justify-center gap-3 pt-2">
                   <a
-                    href={`tel:${contactModalDonor.phone}`}
+                    href={`tel:${settings.emergencyHotline}`}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition-colors"
                   >
                     <Phone className="w-4 h-4" />
-                    <span>{language === 'bn' ? 'সরাসরি কল করুন' : 'Call Now'}</span>
+                    <span>{language === 'bn' ? 'অ্যাডমিনকে কল করুন' : 'Call Admin'}</span>
                   </a>
 
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      navigator.clipboard.writeText(contactModalDonor.phone);
+                      navigator.clipboard.writeText(settings.emergencyHotline);
+                      setCopiedHotline(true);
+                      setTimeout(() => setCopiedHotline(false), 2000);
                     }}
                   >
-                    {language === 'bn' ? 'নম্বর কপি করুন' : 'Copy'}
+                    {copiedHotline
+                      ? (language === 'bn' ? 'কপি হয়েছে' : 'Copied!')
+                      : (language === 'bn' ? 'নম্বর কপি করুন' : 'Copy')}
                   </Button>
                 </div>
               </div>
