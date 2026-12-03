@@ -94,9 +94,14 @@ function extractBearerToken(req: Request): string | null {
   return authHeader.slice(7).trim() || null;
 }
 
+const USER_EMAIL="admin@bf.com";
+const USER_PASSWORD="1234";
+
 function getConfiguredAdminCredentials(): { email: string; password: string } | null {
-  const email = (process.env['USER_EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
-  const password = process.env['USER_PASSWORD'] || process.env.ADMIN_PASSWORD || '';
+  const email = (process.USER_EMAIL).trim();
+  const password=(process.USER_PASSWORD).trim():
+  //const email = (process.env['USER_EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
+  //const password = process.env['USER_PASSWORD'] || process.env.ADMIN_PASSWORD || '';
   if (!email || !password) return null;
   return { email, password };
 }
