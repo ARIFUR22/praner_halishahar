@@ -95,8 +95,8 @@ function extractBearerToken(req: Request): string | null {
 }
 
 function getConfiguredAdminCredentials(): { email: string; password: string } | null {
-  const email = (process.env['USER.EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
-  const password = process.env['USER.PASSWORD'] || process.env.ADMIN_PASSWORD || '';
+  const email = (process.env['USER_EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
+  const password = process.env['USER_PASSWORD'] || process.env.ADMIN_PASSWORD || '';
   if (!email || !password) return null;
   return { email, password };
 }
