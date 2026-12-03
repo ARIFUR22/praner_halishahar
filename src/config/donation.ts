@@ -59,7 +59,7 @@ export const defaultDonationAccounts: DonationAccount[] = [
       branchName: 'Dhanmondi Branch, Dhaka',
       branchNameBn: 'ধানমন্ডি শাখা, ঢাকা',
       routingNumber: '125271890',
-      accountHolder: 'Alor Disha Social Welfare Foundation',
+      accountHolder: 'Praner Halishahar',
     }
   }
 ];

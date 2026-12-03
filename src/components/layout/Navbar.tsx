@@ -81,9 +81,19 @@ export const Navbar: React.FC = () => {
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#087F5B] to-[#066549] flex items-center justify-center text-white shadow-md shadow-[#087F5B]/20 group-hover:scale-105 transition-transform">
-              <Heart className="w-6 h-6 fill-white text-white" />
-            </div>
+            {settings.logoUrl ? (
+              <div className="h-12 sm:h-14 rounded-xl overflow-hidden shadow-md border border-gray-200/80 bg-[#0d1b2a] shrink-0 group-hover:scale-105 transition-transform">
+                <img
+                  src={settings.logoUrl}
+                  alt={language === 'bn' ? settings.foundationNameBn : settings.foundationName}
+                  className="h-full w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#087F5B] to-[#066549] flex items-center justify-center text-white shadow-md shadow-[#087F5B]/20 group-hover:scale-105 transition-transform">
+                <Heart className="w-6 h-6 fill-white text-white" />
+              </div>
+            )}
             <div>
               <span className="block text-lg sm:text-xl font-extrabold text-gray-900 leading-tight group-hover:text-[#087F5B] transition-colors">
                 {language === 'bn' ? settings.foundationNameBn : settings.foundationName}

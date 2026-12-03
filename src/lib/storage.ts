@@ -6,7 +6,7 @@ const STORAGE_KEYS = {
   PROJECTS: 'swf_projects_v1',
   DONORS: 'swf_donors_v1',
   MEMBERS: 'swf_members_v1',
-  SETTINGS: 'swf_settings_v1',
+  SETTINGS: 'swf_settings_v2',
   DONATIONS: 'swf_donations_v1',
   DONATION_ACCOUNTS: 'swf_accounts_v1',
   ADMIN_SESSION: 'swf_admin_session_v1',

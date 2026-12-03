@@ -6,15 +6,16 @@ import { SiteSettings } from '../types';
  * without having to edit multiple components.
  */
 export const defaultSiteConfig: SiteSettings = {
-  foundationName: "Alor Disha Social Welfare Foundation",
-  foundationNameBn: "আলোর দিশা সমাজ কল্যাণ ফাউন্ডেশন",
-  tagline: "Empowering Communities, Inspiring Hope, Saving Lives",
-  taglineBn: "সমাজের কল্যাণে, মানবতার তরে, মানুষের পাশে নিরন্তর",
+  foundationName: "Praner Halishahar",
+  foundationNameBn: "প্রাণের হালিশহর",
+  logoUrl: "/assets/aistudio/praner_halishahar_pic_aecb8731.jpg",
+  tagline: "Welcoming a New Sun for a Brighter Tomorrow",
+  taglineBn: "সুন্দর আগামীর প্রত্যাশায় নতুন সূর্যকে অভিবাদন",
   description: "A non-profit humanitarian organization dedicated to poverty alleviation, emergency medical support, disaster response, and blood donation networking across Bangladesh.",
   descriptionBn: "একটি অরাজনৈতিক, অলাভজনক মানবিক সংগঠন যা সমাজকল্যাণ, জরুরি চিকিৎসা সহায়তা, রক্তদান কার্যক্রম এবং সুবিধাবঞ্চিত মানুষের পাশে দাঁড়াতে কাজ করছে।",
   emergencyHotline: "+880 1712-345678",
   phone: "+880 1819-000000",
-  email: "contact@alordishafoundation.org",
+  email: "contact@pranerhalishahar.org",
   address: "House 24, Road 5, Dhanmondi, Dhaka-1205, Bangladesh",
   addressBn: "বাড়ি ২৪, রোড ৫, ধানমন্ডি, ঢাকা-১২০৫, বাংলাদেশ",
   registrationNumber: "REG-SWF/DH-2021/894",

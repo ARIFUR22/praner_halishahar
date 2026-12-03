@@ -22,9 +22,19 @@ export const Footer: React.FC = () => {
           {/* Col 1: Brand & Mission */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#087F5B] flex items-center justify-center text-white shadow-md">
-                <Heart className="w-5 h-5 fill-white text-white" />
-              </div>
+              {settings.logoUrl ? (
+                <div className="h-12 rounded-xl overflow-hidden shadow-md border border-slate-700 bg-[#0d1b2a] shrink-0">
+                  <img
+                    src={settings.logoUrl}
+                    alt={language === 'bn' ? settings.foundationNameBn : settings.foundationName}
+                    className="h-full w-auto object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-[#087F5B] flex items-center justify-center text-white shadow-md">
+                  <Heart className="w-5 h-5 fill-white text-white" />
+                </div>
+              )}
               <span className="text-lg font-bold text-white tracking-wide">
                 {language === 'bn' ? settings.foundationNameBn : settings.foundationName}
               </span>

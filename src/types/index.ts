@@ -120,6 +120,7 @@ export interface DonationSubmission {
 export interface SiteSettings {
   foundationName: string;
   foundationNameBn: string;
+  logoUrl?: string;
   tagline: string;
   taglineBn: string;
   description: string;
