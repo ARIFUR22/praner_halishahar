@@ -227,6 +227,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
 
       const data = await response.json().catch(() => ({}));
+      if (response.status === 404 || response.status === 405) {
+        return {
+          ok: false,
+          error: 'Authentication endpoint (/api/admin/login) is not available on this server.',
+        };
+      }
       if (!response.ok || !data?.token) {
         return {
           ok: false,
