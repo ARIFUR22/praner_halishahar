@@ -159,7 +159,7 @@ export const translations = {
     cancel: "Cancel",
     actions: "Actions",
     status: "Status",
-    demoCredentialsHint: "Credentials are verified securely on the server using your .env configuration.",
+    demoCredentialsHint: "Credentials are verified securely on the server.",
 
     // Footer
     quickLinks: "Quick Navigation",
@@ -326,7 +326,7 @@ export const translations = {
     cancel: "বাতিল",
     actions: "অ্যাকশন",
     status: "অবস্থা",
-    demoCredentialsHint: "অ্যাডমিন তথ্য সার্ভারের .env ফাইলের মাধ্যমে নিরাপদে যাচাই করা হয়।",
+    demoCredentialsHint: "অ্যাডমিন তথ্য সার্ভারে নিরাপদে যাচাই করা হয়।",
 
     // Footer
     quickLinks: "প্রয়োজনীয় লিংক",

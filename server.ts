@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,11 +12,8 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
-// Use SESSION_SECRET from env if provided, otherwise generate a cryptographically random secret in memory
-const SESSION_SECRET =
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
-    ? process.env.SESSION_SECRET
-    : crypto.randomBytes(32).toString('hex');
+// Generate a cryptographically random signing secret in memory.
+const SESSION_SECRET = crypto.randomBytes(32).toString('hex');
 
 interface SessionPayload {
   email: string;
@@ -94,38 +90,21 @@ function extractBearerToken(req: Request): string | null {
   return authHeader.slice(7).trim() || null;
 }
 
-const USER_EMAIL="admin@bf.com";
-const USER_PASSWORD="1234";
-
-function getConfiguredAdminCredentials(): { email: string; password: string } | null {
-  const email = (process.USER_EMAIL).trim();
-  const password=(process.USER_PASSWORD).trim():
-  //const email = (process.env['USER_EMAIL'] || process.env.ADMIN_EMAIL || '').trim();
-  //const password = process.env['USER_PASSWORD'] || process.env.ADMIN_PASSWORD || '';
-  if (!email || !password) return null;
-  return { email, password };
-}
+const USER_EMAIL = 'admin@cfg.com';
+const USER_PASSWORD = 'admincf';
 
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '100kb' }));
 
-  // Admin Login: validates against server-side .env (USER.EMAIL & USER.PASSWORD)
+  // Admin Login: validates submitted credentials against the server constants.
   app.post('/api/admin/login', (req: Request, res: Response) => {
     const clientIp = req.ip || 'unknown';
     const now = Date.now();
     const record = loginAttempts.get(clientIp);
     if (record && record.resetAt > now && record.count >= 15) {
       res.status(429).json({ error: 'Too many login attempts. Please wait 15 minutes and try again.' });
-      return;
-    }
-
-    const credentials = getConfiguredAdminCredentials();
-    if (!credentials) {
-      res.status(503).json({
-        error: 'Admin credentials (USER.EMAIL and USER.PASSWORD) are not configured on the server.',
-      });
       return;
     }
 
@@ -137,9 +116,9 @@ async function startServer() {
 
     const emailMatches = constantTimeMatch(
       email.trim().toLowerCase(),
-      credentials.email.toLowerCase()
+      USER_EMAIL.toLowerCase()
     );
-    const passwordMatches = constantTimeMatch(password, credentials.password);
+    const passwordMatches = constantTimeMatch(password, USER_PASSWORD);
 
     if (!emailMatches || !passwordMatches) {
       const nextCount = record && record.resetAt > now ? record.count + 1 : 1;
@@ -152,7 +131,7 @@ async function startServer() {
     loginAttempts.delete(clientIp);
 
     const payload: SessionPayload = {
-      email: credentials.email,
+      email: USER_EMAIL,
       role: 'admin',
       jti: crypto.randomUUID(),
       exp: now + TOKEN_TTL_MS,
@@ -161,7 +140,7 @@ async function startServer() {
     const token = signToken(payload);
     res.json({
       token,
-      email: credentials.email,
+      email: USER_EMAIL,
       expiresAt: payload.exp,
     });
   });
