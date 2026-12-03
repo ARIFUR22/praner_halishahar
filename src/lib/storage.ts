@@ -9,7 +9,6 @@ const STORAGE_KEYS = {
   SETTINGS: 'swf_settings_v2',
   DONATIONS: 'swf_donations_v1',
   DONATION_ACCOUNTS: 'swf_accounts_v1',
-  ADMIN_SESSION: 'swf_admin_session_v1',
 };
 
 // Initial Projects Data
@@ -465,18 +464,5 @@ export const StorageService = {
 
   saveDonationAccounts(accounts: DonationAccount[]) {
     localStorage.setItem(STORAGE_KEYS.DONATION_ACCOUNTS, JSON.stringify(accounts));
-  },
-
-  // Admin Auth Status
-  isAdminLoggedIn(): boolean {
-    return localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true';
-  },
-
-  setAdminLoggedIn(val: boolean) {
-    if (val) {
-      localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
-    }
   }
 };

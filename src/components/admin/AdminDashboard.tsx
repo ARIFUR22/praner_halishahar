@@ -28,6 +28,7 @@ export const AdminDashboard: React.FC = () => {
     language, 
     t, 
     isAdminLoggedIn, 
+    adminEmail,
     adminLogin, 
     adminLogout, 
     projects, 
@@ -54,6 +55,7 @@ export const AdminDashboard: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Active admin tab
   const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'donors' | 'members' | 'donations' | 'settings'>('overview');
@@ -113,12 +115,21 @@ export const AdminDashboard: React.FC = () => {
   // Accounts Form state
   const [accountsForm, setAccountsForm] = useState(donationAccounts);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-    const success = adminLogin(email, password);
-    if (!success) {
-      setLoginError(language === 'bn' ? 'ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে পুনরায় চেষ্টা করুন।' : 'Invalid credentials. Please use demo: admin@alordisha.org / admin123');
+    setIsLoggingIn(true);
+    const result = await adminLogin(email, password);
+    setIsLoggingIn(false);
+    if (!result.ok) {
+      setLoginError(
+        result.error ||
+          (language === 'bn'
+            ? 'ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে পুনরায় চেষ্টা করুন।'
+            : 'Invalid email or password. Please try again.')
+      );
+    } else {
+      setPassword('');
     }
   };
 
@@ -156,7 +167,7 @@ export const AdminDashboard: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@alordisha.org"
+                placeholder="admin@pranerhalishahar.org"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#087F5B] bg-white"
               />
             </div>
@@ -180,9 +191,14 @@ export const AdminDashboard: React.FC = () => {
               variant="primary"
               fullWidth
               size="lg"
+              disabled={isLoggingIn}
               icon={<Lock className="w-4 h-4" />}
             >
-              {t.loginButton}
+              {isLoggingIn
+                ? language === 'bn'
+                  ? 'যাচাই করা হচ্ছে...'
+                  : 'Verifying...'
+                : t.loginButton}
             </Button>
           </form>
 
@@ -214,7 +230,9 @@ export const AdminDashboard: React.FC = () => {
               </h1>
               <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {language === 'bn' ? 'সক্রিয় অ্যাডমিন সেশন (রোল: Super Admin)' : 'Active Admin Session (Role: Super Admin)'}
+                {language === 'bn'
+                  ? `সক্রিয় অ্যাডমিন সেশন${adminEmail ? ` (${adminEmail})` : ''}`
+                  : `Active Admin Session${adminEmail ? ` (${adminEmail})` : ''}`}
               </span>
             </div>
           </div>

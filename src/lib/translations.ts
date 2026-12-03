@@ -159,7 +159,7 @@ export const translations = {
     cancel: "Cancel",
     actions: "Actions",
     status: "Status",
-    demoCredentialsHint: "Demo credentials for testing: admin@alordisha.org / admin123",
+    demoCredentialsHint: "Credentials are verified securely on the server using your .env configuration.",
 
     // Footer
     quickLinks: "Quick Navigation",
@@ -326,7 +326,7 @@ export const translations = {
     cancel: "বাতিল",
     actions: "অ্যাকশন",
     status: "অবস্থা",
-    demoCredentialsHint: "লগইন পরীক্ষার জন্য ব্যবহার করুন: admin@alordisha.org / admin123",
+    demoCredentialsHint: "অ্যাডমিন তথ্য সার্ভারের .env ফাইলের মাধ্যমে নিরাপদে যাচাই করা হয়।",
 
     // Footer
     quickLinks: "প্রয়োজনীয় লিংক",

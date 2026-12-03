@@ -53,10 +53,11 @@ interface AppContextType {
   submitDonation: (donation: Omit<DonationSubmission, 'id' | 'date' | 'status'>) => void;
   verifyDonation: (id: string, status: 'verified' | 'rejected') => void;
 
-  // Admin Auth
+  // Admin Auth (server-verified in-memory Bearer token)
   isAdminLoggedIn: boolean;
-  adminLogin: (email: string, pass: string) => boolean;
-  adminLogout: () => void;
+  adminEmail: string | null;
+  adminLogin: (email: string, pass: string) => Promise<{ ok: boolean; error?: string }>;
+  adminLogout: () => Promise<void>;
 
   // Global Modals
   isDonationModalOpen: boolean;
@@ -89,7 +90,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settings, setSettings] = useState<SiteSettings>(() => StorageService.getSettings());
   const [donationAccounts, setDonationAccounts] = useState<DonationAccount[]>(() => StorageService.getDonationAccounts());
   const [donations, setDonations] = useState<DonationSubmission[]>(() => StorageService.getDonations());
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => StorageService.isAdminLoggedIn());
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const isAdminLoggedIn = Boolean(adminToken);
 
   // Modals
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
@@ -117,7 +120,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings(StorageService.getSettings());
     setDonationAccounts(StorageService.getDonationAccounts());
     setDonations(StorageService.getDonations());
-    setIsAdminLoggedIn(StorageService.isAdminLoggedIn());
   };
 
   const addProject = (project: Project) => {
@@ -195,19 +197,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     StorageService.saveDonations(updated);
   };
 
-  const adminLogin = (email: string, pass: string): boolean => {
-    // Admin credentials validation
-    if (email.trim().toLowerCase() === 'admin@alordisha.org' && pass === 'admin123') {
-      setIsAdminLoggedIn(true);
-      StorageService.setAdminLoggedIn(true);
-      return true;
+  const adminLogin = async (
+    email: string,
+    pass: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password: pass }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.token) {
+        return {
+          ok: false,
+          error: data?.error || 'Invalid email or password.',
+        };
+      }
+
+      setAdminToken(data.token);
+      setAdminEmail(data.email || email.trim());
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error: 'Unable to reach authentication server. Please try again.',
+      };
     }
-    return false;
   };
 
-  const adminLogout = () => {
-    setIsAdminLoggedIn(false);
-    StorageService.setAdminLoggedIn(false);
+  const adminLogout = async () => {
+    const token = adminToken;
+    setAdminToken(null);
+    setAdminEmail(null);
+    if (token) {
+      try {
+        await fetch('/api/admin/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // Ignore network errors on logout after local state is cleared
+      }
+    }
   };
 
   // Scroll to top on page navigation
@@ -249,6 +282,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitDonation,
         verifyDonation,
         isAdminLoggedIn,
+        adminEmail,
         adminLogin,
         adminLogout,
         isDonationModalOpen,

@@ -100,7 +100,12 @@ A complete SQL migration script with Row Level Security (RLS) is located at:
 
 ---
 
-## 🔐 Default Admin Credentials for Testing
+## 🔐 Admin Authentication Configuration
 
-- **Email:** `admin@alordisha.org`
-- **Password:** `admin123`
+Admin login credentials are checked strictly on the server via `/api/admin/login` using environment variables in `.env` (never committed to Git):
+
+```env
+USER.EMAIL="your-admin-email@example.com"
+USER.PASSWORD="your-secure-password"
+```
+
